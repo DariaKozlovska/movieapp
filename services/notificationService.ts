@@ -9,6 +9,7 @@ const COMEBACK_ID = 'comeback';
 
 const DAY_SECONDS = 24 * 60 * 60;
 const FRIDAY = 6; // expo: 1 = Sunday ... 7 = Saturday
+import { likedMoviesText } from '@/utils/likedMoviesText';
 
 /* -------------------------------------------------------------------------- */
 /* Setup                                                                       */
@@ -75,15 +76,6 @@ export async function ensureNotificationPermission(): Promise<boolean> {
 /* Local reminders (no server needed)                                          */
 /* -------------------------------------------------------------------------- */
 
-function likedMoviesText(count: number): string {
-  if (count === 1) return '1 polubiony film';
-
-  const lastTwo = count % 100;
-  const last = count % 10;
-  const isFew = last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14);
-
-  return isFew ? `${count} polubione filmy` : `${count} polubionych filmów`;
-}
 
 async function replaceScheduled(
   request: Notifications.NotificationRequestInput & { identifier: string },
@@ -133,7 +125,7 @@ export async function syncLocalReminders(likedCount: number) {
   await replaceScheduled({
     identifier: COMEBACK_ID,
     content: {
-      title: 'Dawno Cię nie było 👋',
+      title: 'Dawno Cię nie było',
       body: 'Znajdź nowy film do obejrzenia!',
       sound: settings.sounds,
       data: { kind: 'reminder', route: '/(tabs)/home' },
@@ -156,7 +148,7 @@ export async function scheduleRatingReminder(movieId: number, title: string) {
   await replaceScheduled({
     identifier: `rate-${movieId}`,
     content: {
-      title: 'Jak podobał się film? 🍿',
+      title: 'Jak podobał się film? ',
       body: `Oceń „${title}” i dodaj go do obejrzanych.`,
       sound: settings.sounds,
       data: { kind: 'reminder', route: '/(tabs)/favourite' },
@@ -267,7 +259,7 @@ export async function sendTestNotification() {
 
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: 'Test powiadomienia 🔔',
+      title: 'Test powiadomienia',
       body: 'Jeśli to widzisz, powiadomienia działają.',
       sound: sounds,
       data: { kind: 'reminder', route: '/(tabs)/home' },

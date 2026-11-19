@@ -22,12 +22,12 @@ a dalej naley umieścić kluch do pliku .env w głównym folderze projektu. EXPO
    npx expo install expo-font
    npx expo install @expo/vector-icons
    npx expo install react-native-safe-area-context
-   npx expo install @react-native-async-storage/async-storage
    npx pod-install
    npx expo install expo-camera react-native-svg react-native-qrcode-svg
    npx expo install expo-notifications
    npx expo install expo-device
    npx expo install expo-constants
+   npx expo install jest-expo jest @types/jest --dev
 
    dla firebase 
    npm install firebase

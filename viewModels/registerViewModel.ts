@@ -46,7 +46,14 @@ export const registerViewModel = {
 
       return user;
     } catch (error: any) {
+
+      if (error.code === 'auth/email-already-in-use') {
+
+      throw new Error('Podany adres e-mail jest już wykorzystywany');
+
+      }  else {
       throw new Error(error.message);
+      }
     }
   },
 };
