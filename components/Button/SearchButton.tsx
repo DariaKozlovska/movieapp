@@ -1,5 +1,4 @@
 import {TouchableOpacity, Image, StyleSheet} from 'react-native';
-import { Colors } from '../../constants/colors';
 import { router } from 'expo-router';
 import React from 'react';
 
@@ -7,7 +6,7 @@ export function SearchButton() {
   return (
     <TouchableOpacity
       style={styles.container}
-      onPress={() => router.push('/search')}
+      onPress={() => router.push('../search')}
     >
       <Image
         source={require('@/assets/images/Search.png')}

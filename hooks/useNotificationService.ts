@@ -31,7 +31,6 @@ export default function useNotificationSettingsViewModel() {
     await saveSettings(next);
   };
 
-  // the system dialog appears only here, when a switch is turned on
   const askPermission = async (): Promise<boolean> => {
     const granted = await ensureNotificationPermission();
 
@@ -56,8 +55,6 @@ export default function useNotificationSettingsViewModel() {
     await syncLocalReminders(likedMovies.length);
   };
 
-  // the room notification is scheduled by the lobby when a room is created,
-  // so here we only save the choice
   const toggleRoomEvents = async (value: boolean) => {
     if (value && !(await askPermission())) return;
 

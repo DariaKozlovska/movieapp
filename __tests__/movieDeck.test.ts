@@ -12,7 +12,7 @@ const movie = (id: number, withPoster = true) => ({
   poster_path: withPoster ? `/p${id}.jpg` : '',
   release_date: '2020-01-01',
   vote_average: 7,
-  trailer_url: undefined, // Firestore nie przyjmuje undefined
+  trailer_url: undefined, 
 });
 
 const range = (from: number, to: number, withPoster = true) =>
@@ -50,7 +50,7 @@ describe('buildMovieDeck (wspólna talia filmów)', () => {
     const ids = deck.map((m) => m.id);
 
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toHaveLength(20); // ID 1-20, bez powtórzeń
+    expect(ids).toHaveLength(20); 
   });
 
   it('pomija filmy bez plakatu', async () => {

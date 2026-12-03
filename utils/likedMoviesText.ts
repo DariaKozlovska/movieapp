@@ -1,4 +1,3 @@
-/** "1 polubiony film", "3 polubione filmy", "5 polubionych filmów". */
 export function likedMoviesText(count: number): string {
   if (count === 1) return '1 polubiony film';
 

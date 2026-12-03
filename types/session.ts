@@ -9,17 +9,13 @@ export type Session = {
   code: string;
   adminId: string;
   maxParticipants: number;
-  /** Set when the admin starts the session (how many people actually swipe). */
   participantCount: number | null;
-  /** TMDB genre id chosen when the room was created (null = all). */
   genre: number | null;
   status: SessionStatus;
   expiresAt: Timestamp;
   participantIds: string[];
-  /** The shared deck: everybody swipes the same movies in the same order. */
   movies: Movie[];
   matchedMovieId: number | null;
-  /** Movies that were already matched (never offered as a match twice). */
   matchedMovieIds: number[];
 };
 

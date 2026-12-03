@@ -34,7 +34,6 @@ export default function CreateSessionView({ onCreated }: Props) {
 
   const { selectedGenre, setSelectedGenre } = useMovies();
 
-  // Refs to every name input, so "next" on the keyboard focuses the next one
   const inputRefs = useRef<(TextInput | null)[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 

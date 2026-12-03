@@ -1,16 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type NotificationSettings = {
-  /** Local reminders: movie night, "rate the movie", "come back". */
   reminders: boolean;
-  /** Push notifications about rooms (needs a development build). */
   roomEvents: boolean;
-  /** Sound for all notifications. */
   sounds: boolean;
 };
 
-// Everything starts OFF, so the system permission dialog only appears
-// when the person turns a switch on.
 export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   reminders: false,
   roomEvents: false,

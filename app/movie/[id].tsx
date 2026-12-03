@@ -42,7 +42,7 @@ import { getRoomMovie } from '@/services/roomMovieCache';
 
 const { height } = Dimensions.get('window');
 
-// Convert WatchedMovie into Movie
+
 function toMovie(
   source: Movie | WatchedMovie,
   genre: string
@@ -79,7 +79,6 @@ export default function MovieDetailsScreen() {
     likedMovies,
   } = useLikedMovies();
 
-  // Find movie in local collections
   const watchedMovie = watchedMovies.find(
     (m) => m.id.toString() === id
   );
@@ -92,17 +91,14 @@ export default function MovieDetailsScreen() {
     (m) => m.id.toString() === id
   );
 
-  // Movie from room session
   const roomMovie = getRoomMovie(Number(id));
 
-  // Existing local movie
   const localMovie =
     watchedMovie ||
     likedMovie ||
     apiMovie ||
     roomMovie;
 
-  // Movie retrieved directly from TMDB
   const [fetchedMovie, setFetchedMovie] =
     useState<Movie | null>(null);
 
@@ -112,7 +108,6 @@ export default function MovieDetailsScreen() {
   const [detailsError, setDetailsError] =
     useState(false);
 
-  // Fetch complete movie details
   useEffect(() => {
     let isActive = true;
 
@@ -154,10 +149,8 @@ export default function MovieDetailsScreen() {
     };
   }, [id]);
 
-  // Prefer complete TMDB information
   const movie = fetchedMovie || localMovie;
 
-  // Loading / error screen
   if (!movie) {
     return (
       <View style={styles.center}>
@@ -185,7 +178,6 @@ export default function MovieDetailsScreen() {
     );
   }
 
-  // Movie genres
   const genreNames =
     movie.genre_ids
       ?.map(
@@ -195,14 +187,12 @@ export default function MovieDetailsScreen() {
 
   const genreLabel = genreNames.join(', ');
 
-  // Movie poster
   const posterUri = movie.poster_path
     ? movie.poster_path.startsWith('http')
       ? movie.poster_path
       : `${TMDB_IMAGE_URL}${movie.poster_path}`
     : null;
 
-  // Open movie trailer
   const openTrailer = async () => {
     try {
       const url =

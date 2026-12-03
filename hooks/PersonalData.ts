@@ -39,19 +39,16 @@ export default function usePersonalDataViewModel() {
   useEffect(() => {
     if (!user) return;
 
-    // name saved at registration may live only in Firestore
     if (!user.displayName) {
       getStoredName(user).then((stored) => {
         if (stored) setName(stored);
       });
     }
 
-    // picks up a new e-mail after the verification link was clicked
     user
       .reload()
       .then(() => setEmail(auth.currentUser?.email ?? ''))
       .catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const run = async (
@@ -105,7 +102,6 @@ export default function usePersonalDataViewModel() {
       return;
     }
 
-    // clear what this phone remembers about the person
     likedMovies.forEach((movie) => removeLikedMovie(movie.id));
     watchedMovies.forEach((movie) => removeWatchedMovie(movie.id));
 

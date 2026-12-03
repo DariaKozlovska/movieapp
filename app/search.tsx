@@ -1,20 +1,20 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  ActivityIndicator,
-} from 'react-native';
-import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import Title from '@/components/Text/title';
+import { BackButton } from '@/components/Button/BackButton';
+import MovieCard from '@/components/Card/MovieCard';
 import AppInput from '@/components/Input/AppInput';
-import MovieCard from '@/components/MovieCard';
+import Title from '@/components/Text/title';
 import { Colors } from '@/constants/colors';
 import { Fonts } from '@/constants/fonts';
 import useSearchViewModel from '@/hooks/useSearchViewModel';
-import { BackButton } from '@/components/Button/BackButton';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 export default function SearchScreen() {
   const router = useRouter();
   const {

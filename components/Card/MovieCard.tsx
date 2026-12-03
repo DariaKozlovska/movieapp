@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, Alert } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { TMDB_IMAGE_URL } from '../constants/config';
-import { Movie } from '../models/Movie';
-import { WatchedMovie } from '../models/WatchedMovie';
-import StarRating from './StarRating';
 import { Colors } from '@/constants/colors';
 import { Fonts } from '@/constants/fonts';
 import { openMovieTrailer } from '@/utils/openMovieTrailer';
+import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { TMDB_IMAGE_URL } from '../../constants/config';
+import { Movie } from '../../models/Movie';
+import { WatchedMovie } from '../../models/WatchedMovie';
+import StarRating from '../Button/StarRating';
 
 interface Props {
   movie: Movie | WatchedMovie;
@@ -17,7 +17,6 @@ interface Props {
   onEdit?: () => void;
   onPress?: () => void;
   isWatched?: boolean;
-  // shows "Zobacz zwiastun" instead of "Już obejrzałem"
   showTrailerButton?: boolean;
 }
 

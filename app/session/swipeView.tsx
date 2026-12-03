@@ -9,7 +9,7 @@ import {
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-import SwipeCard from '@/components/SwipeCard';
+import SwipeCard from '@/components/Card/SwipeCard';
 import Title from '@/components/Text/title';
 import HelpButton from '@/components/Button/HelpButton';
 import AppButton from '@/components/Button/AppButton';

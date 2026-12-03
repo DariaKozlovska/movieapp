@@ -2,17 +2,15 @@ import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 
 import Title from '@/components/Text/title';
-import HelpButton from '@/components/Button/HelpButton';
 import { BackButton } from '@/components/Button/BackButton';
 
 import { Colors } from '@/constants/colors';
 import { Fonts } from '@/constants/fonts';
 
-// ---- Fill these in -----------------------------------------------------
 const LAST_UPDATE = '03-11-2026';
 const ADMIN_NAME = 'Daria Kozlovska';
 const CONTACT_EMAIL = 'odriy.lovska@gmail.com';
-// ------------------------------------------------------------------------
+
 
 type PolicySection = {
   title: string;

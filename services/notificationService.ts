@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import * as Notifications from 'expo-notifications';
+import Notifications from '@/utils/notifications';
 
 import { loadSettings } from '@/services/notificationSettings';
 
@@ -8,14 +8,10 @@ const MOVIE_NIGHT_ID = 'movie-night';
 const COMEBACK_ID = 'comeback';
 
 const DAY_SECONDS = 24 * 60 * 60;
-const FRIDAY = 6; // expo: 1 = Sunday ... 7 = Saturday
+const FRIDAY = 6; 
 import { likedMoviesText } from '@/utils/likedMoviesText';
+import type { NotificationRequestInput } from 'expo-notifications';
 
-/* -------------------------------------------------------------------------- */
-/* Setup                                                                       */
-/* -------------------------------------------------------------------------- */
-
-/** Call once, at the top of app/_layout.tsx. */
 export function configureNotifications() {
   console.log('Notifications: handler configured');
 
@@ -28,8 +24,6 @@ export function configureNotifications() {
 
       const { sounds } = await loadSettings();
 
-      // Room events while the app is open are already visible on screen
-      // (lobby, match modal), so no banner for them.
       const isRoomEvent = notification.request.content.data?.kind === 'room';
 
       return {
@@ -51,16 +45,12 @@ async function ensureChannel() {
   });
 }
 
-/* -------------------------------------------------------------------------- */
-/* Permission                                                                  */
-/* -------------------------------------------------------------------------- */
 
 export async function hasNotificationPermission(): Promise<boolean> {
   const { granted } = await Notifications.getPermissionsAsync();
   return granted;
 }
 
-/** Shows the system dialog if needed. Returns true when allowed. */
 export async function ensureNotificationPermission(): Promise<boolean> {
   await ensureChannel();
 
@@ -72,24 +62,15 @@ export async function ensureNotificationPermission(): Promise<boolean> {
   return requested.granted;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Local reminders (no server needed)                                          */
-/* -------------------------------------------------------------------------- */
 
 
 async function replaceScheduled(
-  request: Notifications.NotificationRequestInput & { identifier: string },
+  request: NotificationRequestInput & { identifier: string },
 ) {
   await Notifications.cancelScheduledNotificationAsync(request.identifier);
   await Notifications.scheduleNotificationAsync(request);
 }
 
-/**
- * Keeps the reminders in line with the settings. Call it when:
- * the app opens or comes back, the liked list changes, a setting changes.
- *  - movie night: every Friday 18:00, only if "Polubione" is not empty
- *  - comeback: 7 days after the app was last opened
- */
 export async function syncLocalReminders(likedCount: number) {
   const settings = await loadSettings();
 
@@ -121,7 +102,6 @@ export async function syncLocalReminders(likedCount: number) {
     await Notifications.cancelScheduledNotificationAsync(MOVIE_NIGHT_ID);
   }
 
-  // rescheduled on every app open, so it only fires after 7 quiet days
   await replaceScheduled({
     identifier: COMEBACK_ID,
     content: {
@@ -138,7 +118,6 @@ export async function syncLocalReminders(likedCount: number) {
   });
 }
 
-/** A day after a room match: "how was the movie?". */
 export async function scheduleRatingReminder(movieId: number, title: string) {
   const settings = await loadSettings();
   if (!settings.reminders || !(await hasNotificationPermission())) return;
@@ -161,12 +140,10 @@ export async function scheduleRatingReminder(movieId: number, title: string) {
   });
 }
 
-/** Call when the person marks the movie as watched. */
 export async function cancelRatingReminder(movieId: number) {
   await Notifications.cancelScheduledNotificationAsync(`rate-${movieId}`);
 }
 
-/** Clears the reminders only (not the room notifications). */
 export async function cancelLocalReminders() {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
 
@@ -179,22 +156,13 @@ export async function cancelLocalReminders() {
   );
 }
 
-/** Everything the app scheduled (used on logout). */
 export async function cancelAllNotifications() {
   await Notifications.cancelAllScheduledNotificationsAsync();
 }
 
-/* -------------------------------------------------------------------------- */
-/* Room: "the code is about to expire" (for the admin, no server needed)       */
-/* -------------------------------------------------------------------------- */
 
-const EXPIRY_WARNING_LEAD_MS = 60 * 1000; // one minute before the code expires
+const EXPIRY_WARNING_LEAD_MS = 60 * 1000; 
 
-/**
- * Schedules a notification on the admin's own phone, so it also arrives when
- * the app is in the background. Call it again when the number of people in
- * the room changes: the text depends on it.
- */
 export async function scheduleExpiryWarning(
   sessionId: string,
   expiresAtMs: number,
@@ -214,7 +182,6 @@ export async function scheduleExpiryWarning(
 
   const fireAt = expiresAtMs - EXPIRY_WARNING_LEAD_MS;
 
-  // less than a minute left already: nothing to warn about
   if (fireAt <= Date.now() + 5000) {
     console.log('Expiry warning: skipped, less than a minute left');
     await cancelExpiryWarning(sessionId);
@@ -231,7 +198,6 @@ export async function scheduleExpiryWarning(
         ? 'Rozpocznij wybór teraz, inaczej pokój zostanie zamknięty.'
         : 'Nikt jeszcze nie dołączył. Pokaż znajomym kod lub QR.',
       sound: settings.sounds,
-      // kind "room": no banner while the app is open (the timer is visible)
       data: { kind: 'room', route: '/(tabs)/room' },
     },
     trigger: {
@@ -246,12 +212,10 @@ export async function scheduleExpiryWarning(
   );
 }
 
-/** The room was started, closed or left. */
 export async function cancelExpiryWarning(sessionId: string) {
   await Notifications.cancelScheduledNotificationAsync(`expiry-${sessionId}`);
 }
 
-/** For the "test" button in development. */
 export async function sendTestNotification() {
   await ensureChannel();
 

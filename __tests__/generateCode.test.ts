@@ -21,7 +21,6 @@ describe('generateCode', () => {
     const codes = new Set<string>();
     for (let i = 0; i < 10000; i++) codes.add(generateCode());
 
-    // przy 31^6 kombinacjach kolizje są bardzo rzadkie
     expect(codes.size).toBeGreaterThan(9990);
   });
 });

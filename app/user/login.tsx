@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 
-import AppInput from '../components/Input/AppInput';
-import AppButton from '../components/Button/AppButton';
-import ScreenContainer from '../components/Screen/ScreenContainer';
+import AppInput from '../../components/Input/AppInput';
+import AppButton from '../../components/Button/AppButton';
+import ScreenContainer from '../../components/Screen/ScreenContainer';
 import HelpButton from '@/components/Button/HelpButton';
 import AppLogo from '@/components/Logo/AppLogo';
 import { Fonts } from '@/constants/fonts';
@@ -16,6 +16,8 @@ import { authViewModel } from '@/viewModels/authViewModel';
 
 import Notification from '@/components/Notifications/EmailNotification';
 
+
+
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -25,6 +27,10 @@ export default function LoginScreen() {
     message: '',
     type: 'success' as 'success' | 'error',
   });
+
+  const handleHideNotification = useCallback(() => {
+    setNotification((prev) => ({ ...prev, visible: false }));
+  }, []);
 
   const handleLogin = async () => {
     const result = await loginViewModel.login(username, password);
@@ -42,18 +48,45 @@ export default function LoginScreen() {
     }
   };
 
+  const handleResetPassword = async () => {
+    try {
+      if (!username) {
+        setNotification({
+          visible: true,
+          message: 'Podaj email',
+          type: 'error',
+        });
+        return;
+      }
+
+      const res = await authViewModel.resetPassword(username);
+
+      setNotification({
+        visible: true,
+        message: res.message,
+        type: 'success',
+      });
+    } catch (e: any) {
+      setNotification({
+        visible: true,
+        message: e.message,
+        type: 'error',
+      });
+    }
+  };
+
   return (
     <ScreenContainer>
       <Notification
         visible={notification.visible}
         message={notification.message}
         type={notification.type}
+        onHide={handleHideNotification}
       />
 
       <HelpButton />
 
       <View style={styles.container}>
-
         <View style={{ height: 120 }} />
 
         <View style={styles.content}>
@@ -79,43 +112,7 @@ export default function LoginScreen() {
             secureTextEntry
           />
 
-          <Text
-            style={styles.remindtext}
-            onPress={async () => {
-              try {
-                if (!username) {
-                  setNotification({
-                    visible: true,
-                    message: 'Podaj email',
-                    type: 'error',
-                  });
-                  return;
-                }
-
-                const res = await authViewModel.resetPassword(username);
-
-                setNotification({
-                  visible: true,
-                  message: res.message,
-                  type: 'success',
-                });
-
-              } catch (e: any) {
-                setNotification({
-                  visible: true,
-                  message: e.message,
-                  type: 'error',
-                });
-              }
-
-              setTimeout(() => {
-                setNotification((prev) => ({
-                  ...prev,
-                  visible: false,
-                }));
-              }, 3000);
-            }}
-          >
+          <Text style={styles.remindtext} onPress={handleResetPassword}>
             Nie pamiętasz hasła?
           </Text>
 

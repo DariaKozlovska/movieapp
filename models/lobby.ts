@@ -17,14 +17,11 @@ import {
 } from '@/services/notificationService';
 import type { Session } from '@/types/session';
 
-// Guests wait a few seconds longer than the admin's clock before they give up
-// (only matters when the admin's app is closed and cannot close the room).
 const GUEST_EXPIRY_GRACE_MS = 5000;
 
 type Options = {
-  /** The user left on purpose, or the game is finished. */
   onLeave: () => void;
-  /** Time is up and the admin did not start (or the admin closed the room). */
+
   onExpired: () => void;
 };
 
@@ -45,9 +42,24 @@ export default function useLobbyViewModel(
   const isAdmin = !!uid && session?.adminId === uid;
   const joinedCount = session?.participantIds.length ?? 0;
 
-  const { secondsLeft, isExpired } = useCountdown(
+  const { secondsLeft, isExpired, isSynced } = useCountdown(
     isWaiting && session ? session.expiresAt.toMillis() : null,
   );
+
+  useEffect(() => {
+    if (!session || !isWaiting) return;
+
+    console.log('TIMER DEBUG:', {
+      deviceTime: new Date().toISOString(),
+      expiresAt: session.expiresAt.toDate().toISOString(),
+      secondsLeft,
+      deviceTimestamp: Date.now(),
+      expiresTimestamp: session.expiresAt.toMillis(),
+      differenceSeconds: Math.round(
+        (session.expiresAt.toMillis() - Date.now()) / 1000,
+      ),
+    });
+  }, [session, isWaiting, secondsLeft]);
 
   useEffect(() => {
     if (!isExpired) {
@@ -58,7 +70,6 @@ export default function useLobbyViewModel(
     return () => clearTimeout(id);
   }, [isExpired]);
 
-  // The room is over for everybody when the time is up without a start
   const isOver =
     session?.status === 'expired' ||
     (isWaiting && isExpired && (isAdmin || graceOver));
@@ -71,9 +82,6 @@ export default function useLobbyViewModel(
     onExpired();
   }, [isOver, isAdmin, isWaiting, sessionId, onExpired]);
 
-  // Admin only: a notification one minute before the code expires.
-  // Rescheduled when somebody joins (the text changes), cancelled when the
-  // room starts or closes.
   const expiresAtMs = session ? session.expiresAt.toMillis() : null;
 
   useEffect(() => {
@@ -86,19 +94,22 @@ export default function useLobbyViewModel(
     }
   }, [isAdmin, isWaiting, expiresAtMs, joinedCount, sessionId]);
 
-  // Admin started the session -> everybody goes to the swipe screen
   useEffect(() => {
     if (session?.status === 'active') {
       router.push({ pathname: '/room-swipe', params: { sessionId } });
     }
   }, [session?.status, sessionId]);
 
-  // Somebody found a match -> this room is done, back to the forms
   useEffect(() => {
     if (session?.status === 'finished') onLeave();
   }, [session?.status, onLeave]);
 
-  const canStart = isAdmin && isWaiting && !isExpired && joinedCount >= 2;
+  const canStart =
+      isAdmin &&
+      isWaiting &&
+      isSynced &&
+      !isExpired &&
+      joinedCount >= 2;
   const isFull = !!session && joinedCount >= session.maxParticipants;
 
   const handleStart = async () => {
@@ -115,7 +126,6 @@ export default function useLobbyViewModel(
     setIsStarting(true);
 
     try {
-      // the admin builds ONE deck for everybody (same movies, same order)
       const movies = await buildMovieDeck(session.genre);
 
       if (movies.length === 0) {

@@ -15,12 +15,8 @@ export type AccountResult =
   | { success: true; message?: string }
   | { success: false; message: string };
 
-// Field in `users/{uid}` where the name is stored (keep it the same as in
-// your registration code, see also services/userService.ts)
 const USER_NAME_FIELD = 'name';
 
-// Firestore collections that keep one document per user (document id = uid).
-// Remove from this list what you don't use, add your own collections.
 const USER_DOCUMENT_COLLECTIONS = [
   'users',
   'user',
@@ -64,8 +60,7 @@ function errorMessage(error: unknown): string {
   }
 }
 
-// Changing the e-mail or the password needs a fresh login, so the user
-// confirms with the current password first.
+
 async function reauthenticate(user: User, currentPassword: string) {
   const credential = EmailAuthProvider.credential(
     user.email as string,
@@ -74,7 +69,6 @@ async function reauthenticate(user: User, currentPassword: string) {
   await reauthenticateWithCredential(user, credential);
 }
 
-/* -------------------------------------------------------------------------- */
 
 export async function changeName(rawName: string): Promise<AccountResult> {
   const name = rawName.trim();
@@ -94,7 +88,6 @@ export async function changeName(rawName: string): Promise<AccountResult> {
     return fail(errorMessage(error));
   }
 
-  // keep the Firestore profile in sync (the Auth name is the main one)
   try {
     await setDoc(
       doc(db, 'users', user.uid),
@@ -126,8 +119,6 @@ export async function changeEmail(
 
   try {
     await reauthenticate(user, currentPassword);
-    // Firebase sends a link to the NEW address; the e-mail changes after
-    // the person clicks it.
     await verifyBeforeUpdateEmail(user, email);
 
     return {
@@ -169,12 +160,6 @@ export async function changePassword(
   }
 }
 
-/* -------------------------------------------------------------------------- */
-
-/**
- * Deletes the user's data and then the account itself.
- * Needs the current password (a fresh login is required for this).
- */
 export async function deleteAccount(
   currentPassword: string,
 ): Promise<AccountResult> {
@@ -189,8 +174,6 @@ export async function deleteAccount(
     return fail(errorMessage(error));
   }
 
-  // Data first: once the account is gone, Firestore rules would reject
-  // these deletes because the user is no longer signed in.
   const uid = user.uid;
 
   try {

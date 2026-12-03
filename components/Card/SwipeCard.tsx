@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Dimensions,
   Text,
-  TouchableOpacity,
   Linking,
   Alert,
   Pressable,
@@ -20,10 +19,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
-import { getMovieTrailer } from '../api/tmdbApi';
+import { getMovieTrailer } from '@/api/tmdbApi';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Colors } from '@/constants/colors';
-import AppButton from './Button/AppButton';
+import { Fonts } from '@/constants/fonts';
+import AppButton from '@/components/Button/AppButton';
 
 const { width, height } = Dimensions.get('window');
 
@@ -41,6 +41,8 @@ interface Props {
   onSwipeRight?: () => void;
   disabled?: boolean;
   isNextCard?: boolean;
+  /** Short explanation of the recommendation, e.g. "Lubisz: Komedia". */
+  badge?: string;
 }
 
 export default function SwipeCard({
@@ -49,6 +51,7 @@ export default function SwipeCard({
   onSwipeRight,
   disabled = false,
   isNextCard = false,
+  badge,
 }: Props) {
   const router = useRouter();
   const translateX = useSharedValue(0);
@@ -141,6 +144,12 @@ export default function SwipeCard({
 
           <Animated.View style={swipeOverlayStyle} />
 
+          {badge && !isNextCard && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{badge}</Text>
+            </View>
+          )}
+
           <LinearGradient
             colors={['transparent', 'rgba(0,0,0,0.9)']}
             style={styles.gradientOverlay}
@@ -180,6 +189,20 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '82%',
     resizeMode: 'cover',
+  },
+  badge: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.65)',
+  },
+  badgeText: {
+    color: Colors.text,
+    fontFamily: Fonts.regular,
+    fontSize: 14,
   },
   gradientOverlay: {
     position: 'absolute',

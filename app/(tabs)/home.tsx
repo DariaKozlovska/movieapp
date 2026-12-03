@@ -1,7 +1,7 @@
 import { View, StyleSheet, Text } from 'react-native';
 import { useSwipeMovies } from '../../hooks/useSwipeMovies';
 import { useMovies } from '../../hooks/useMovies';
-import SwipeCard from '../../components/SwipeCard';
+import SwipeCard from '../../components/Card/SwipeCard';
 import Selector from '../../components/Selectors/Selector';
 import { GENRES } from '../../constants/genres';
 import { Colors } from '@/constants/colors';
@@ -21,6 +21,7 @@ export default function SwipeScreen() {
     swipeLeft,
     swipeRight,
     loading,
+    reasons,
   } = useSwipeMovies(selectedGenre);
 
   const currentMovie = movies[0];
@@ -69,6 +70,7 @@ export default function SwipeScreen() {
           movie={currentMovie}
           onSwipeLeft={swipeLeft}
           onSwipeRight={swipeRight}
+          badge={reasons[currentMovie.id]}
         />
       </View>
     </View>

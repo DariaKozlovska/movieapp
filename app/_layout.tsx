@@ -1,17 +1,19 @@
-import { useEffect } from 'react';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { StyleSheet } from 'react-native';
-import { Stack } from 'expo-router';
 import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { LikedMoviesProvider } from '../contexts/LikedMoviesContext';
-import { WatchedMoviesProvider } from '../contexts/WatchedMoviesContext';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { LikedMoviesProvider } from '@/contexts/LikedMoviesContext';
 import { SearchProvider } from '@/contexts/SearchContext';
-import { Colors } from '@/constants/colors';
-import NotificationManager from '@/components/notificationManager';
+import { WatchedMoviesProvider } from '@/contexts/WatchedMoviesContext';
+
+import NotificationManager from '@/components/Notifications/notificationManager';
 import { configureNotifications } from '@/services/notificationService';
+
+import { Colors } from '@/constants/colors';
 
 SplashScreen.preventAutoHideAsync();
 configureNotifications();
@@ -23,7 +25,9 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    if (loaded) SplashScreen.hideAsync();
+    if (loaded) {
+      SplashScreen.hideAsync();
+    }
   }, [loaded]);
 
   if (!loaded) return null;
@@ -38,14 +42,11 @@ export default function RootLayout() {
               <Stack
                 screenOptions={{
                   headerShown: false,
-                  contentStyle: { backgroundColor: Colors.background },
+                  contentStyle: {
+                    backgroundColor: Colors.background,
+                  },
                 }}
-              >
-                <Stack.Screen
-                  name="room-swipe"
-                  options={{ gestureEnabled: false }}
-                />
-              </Stack>
+              />
             </SearchProvider>
           </WatchedMoviesProvider>
         </LikedMoviesProvider>
@@ -55,5 +56,7 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: {
+    flex: 1,
+  },
 });

@@ -44,3 +44,7 @@ app-example
 
 # .env
 .env
+
+# macOS metadata
+._*
+android-errors.txt

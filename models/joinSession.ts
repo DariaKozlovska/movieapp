@@ -14,10 +14,8 @@ export default function useJoinSessionViewModel() {
   const [isScanning, setIsScanning] = useState(false);
 
   const [permission, requestPermission] = useCameraPermissions();
-  // the camera reports the same QR many times per second - handle it once
   const scanLocked = useRef(false);
 
-  /** Joins with the typed code, or with a code that was just scanned. */
   const joinSession = async (
     codeOverride?: string,
   ): Promise<ServiceResult<{ sessionId: string }>> => {
@@ -46,7 +44,6 @@ export default function useJoinSessionViewModel() {
     return result;
   };
 
-  /* ------------------------------ QR scanner ------------------------------ */
 
   const startScan = async () => {
     let granted = permission?.granted ?? false;
@@ -74,11 +71,7 @@ export default function useJoinSessionViewModel() {
 
   const stopScan = () => setIsScanning(false);
 
-  /**
-   * Call with the text read from a QR.
-   * Returns the room code if it is valid (and closes the camera),
-   * otherwise shows a message and returns null.
-   */
+
   const handleScanned = (data: string): string | null => {
     if (scanLocked.current) return null;
     scanLocked.current = true;

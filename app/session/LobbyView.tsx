@@ -81,10 +81,10 @@ export default function LobbyView({ sessionId, onLeave, onExpired }: Props) {
           </View>
           <Text style={styles.time}>{timeLabel}</Text>
         </View>
-{/* 
+
         <Text style={styles.joined}>
           Uczestnicy: {session.participantIds.length} z {session.maxParticipants}
-        </Text> */}
+        </Text>
       </ScrollView>
 
       <View style={styles.footer}>

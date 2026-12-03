@@ -1,11 +1,5 @@
 import type { Movie } from '@/models/Movie';
 
-/**
- * Small in-memory helper for the room swipe screen:
- *  - the room deck, so the movie details screen can find these movies
- *  - how far each person got in the deck (survives leaving the screen)
- */
-
 let deck = new Map<number, Movie>();
 const progress = new Map<string, number>();
 

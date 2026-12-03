@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
+import MovieCard from '../../components/Card/MovieCard';
+import AddWatchedModal from '../../components/Modal/AddWatchedModal';
 import { useWatchedMovies } from '../../contexts/WatchedMoviesContext';
-import MovieCard from '../../components/MovieCard';
-import AddWatchedModal from '../../components/AddWatchedModal';
 
-import Title from '@/components/Text/title';
-import { SearchButton } from '@/components/Button/SearchButton';
 import HelpButton from '@/components/Button/HelpButton';
+import { SearchButton } from '@/components/Button/SearchButton';
 import Selector from '@/components/Selectors/Selector';
+import Title from '@/components/Text/title';
 
 import { Colors } from '@/constants/colors';
 import { SORT_OPTIONS } from '@/constants/sortOptions';

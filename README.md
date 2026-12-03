@@ -33,12 +33,15 @@ a dalej naley umieścić kluch do pliku .env w głównym folderze projektu. EXPO
    npm install firebase
 
    npx expo install expo-asset expo-constants
+   npm i -D @types/jest
+   npm install -g eas-cli
    ``` 
 
 3. Urochom aplikacje 
 
    ``` bash 
-   npm start
+   npm start 
+   npx expo start --dev-client
    ```
 
 3. By wybrać środowisko nalezy wcisnąc i dla IOS Simulatora albo a dla Android Emulatora

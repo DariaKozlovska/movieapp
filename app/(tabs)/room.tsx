@@ -26,14 +26,10 @@ const MODE_OPTIONS: { value: RoomMode; label: string }[] = [
 
 export default function RoomsScreen() {
   const [mode, setMode] = useState<RoomMode>('create');
-  // set after creating (admin) or joining (guest) a room
   const [room, setRoom] = useState<ActiveRoom | null>(null);
 
-  // user left on purpose, or the game ended
   const leaveRoom = useCallback(() => setRoom(null), []);
 
-  // time is up without a start (or the admin closed the room):
-  // everybody lands on the "create room" screen
   const handleExpired = useCallback(() => {
     setRoom(null);
     setMode('create');
@@ -55,26 +51,28 @@ export default function RoomsScreen() {
       );
     }
 
-    return (
-      <>
-        {mode === 'create' ? (
-          <CreateSessionView
-            onCreated={(sessionId) => setRoom({ sessionId, role: 'admin' })}
-          />
-        ) : (
+    if (room?.role === 'guest') {
+      return (
+        <WaitingRoomModal
+          sessionId={room.sessionId}
+          onLeave={leaveRoom}
+          onExpired={handleExpired}
+        >
           <JoinSessionView
             onJoined={(sessionId) => setRoom({ sessionId, role: 'guest' })}
           />
-        )}
+        </WaitingRoomModal>
+      );
+    }
 
-        {room?.role === 'guest' && (
-          <WaitingRoomModal
-            sessionId={room.sessionId}
-            onLeave={leaveRoom}
-            onExpired={handleExpired}
-          />
-        )}
-      </>
+    return mode === 'create' ? (
+      <CreateSessionView
+        onCreated={(sessionId) => setRoom({ sessionId, role: 'admin' })}
+      />
+    ) : (
+      <JoinSessionView
+        onJoined={(sessionId) => setRoom({ sessionId, role: 'guest' })}
+      />
     );
   };
 
@@ -87,7 +85,6 @@ export default function RoomsScreen() {
         style={styles.switch}
         options={MODE_OPTIONS}
         value={mode}
-        // the toggle is locked while you are inside a room
         onChange={(next) => !room && setMode(next)}
       />
 

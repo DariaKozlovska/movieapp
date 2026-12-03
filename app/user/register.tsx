@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 
-import AppInput from '../components/Input/AppInput';
-import AppButton from '../components/Button/AppButton';
-import ScreenContainer from '../components/Screen/ScreenContainer';
+import AppInput from '@/components/Input/AppInput';
+import AppButton from '@/components/Button/AppButton';
+import ScreenContainer from '@/components/Screen/ScreenContainer';
 import HelpButton from '@/components/Button/HelpButton';
 import AppLogo from '@/components/Logo/AppLogo';
 import { Fonts } from '@/constants/fonts';
@@ -33,7 +33,7 @@ export default function RegisterScreen() {
         repeatPassword,
       });
 
-      router.replace('/login');
+      router.replace('../login');
     } catch (e: any) {
       setError(e.message || 'Wystąpił błąd');
     } finally {
@@ -105,7 +105,7 @@ export default function RegisterScreen() {
           Masz już konto?{' '}
           <Text
             style={{ fontFamily: Fonts.bold }}
-            onPress={() => router.push('/login')}
+            onPress={() => router.push('../login')}
           >
             Zaloguj się
           </Text>

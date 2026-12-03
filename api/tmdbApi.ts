@@ -27,7 +27,6 @@ interface TMDBMovieDetails {
   }[];
 }
 
-// Popular movies
 export const getPopularMovies = async (
   page: number = 1
 ): Promise<Movie[]> => {
@@ -45,7 +44,6 @@ export const getPopularMovies = async (
   return response.data.results;
 };
 
-// Movies filtered by genre
 export const getMovies = async (
   genreId: number | null,
   page: number = 1
@@ -66,7 +64,6 @@ export const getMovies = async (
   return response.data.results;
 };
 
-// Search movies by title
 export const searchMovies = async (
   query: string
 ): Promise<Movie[]> => {
@@ -92,7 +89,6 @@ export const searchMovies = async (
   return response.data.results;
 };
 
-// Get complete movie details by ID
 export const getMovieDetails = async (
   movieId: number
 ): Promise<Movie> => {
@@ -119,7 +115,6 @@ export const getMovieDetails = async (
   };
 };
 
-// Get a movie trailer
 export const getMovieTrailer = async (movieId: number) => {
   const response = await axios.get<TMDBVideosResponse>(
     `${TMDB_BASE_URL}/movie/${movieId}/videos`,

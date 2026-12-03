@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 type Props = {
   rating: number;
   onChange: (value: number) => void;
-  maxStars?: number; // nowy parametr
+  maxStars?: number; 
 };
 
 export default function StarRating({ rating, onChange, maxStars = 5 }: Props) {

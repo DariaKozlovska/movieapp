@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 
 import { auth } from '@/config/firebase';
 import {
@@ -18,15 +18,14 @@ import { scheduleRatingReminder } from '@/services/notificationService';
 import type { Movie } from '@/models/Movie';
 import type { Session } from '@/types/session';
 
-/**
- * Room version of useSwipeMovies: same shape (movies / swipeLeft / swipeRight),
- * but the deck comes from the session and every like is sent to the room.
- */
+
 export default function useRoomSwipeViewModel(sessionId: string) {
+  const navigation = useNavigation();
+
   const [session, setSession] = useState<Session | null>(null);
-  // everybody swipes at their own pace through the same deck
   const [index, setIndex] = useState(() => getRoomProgress(sessionId));
   const finishedHandled = useRef(false);
+  const allowLeave = useRef(false);
 
   const uid = auth.currentUser?.uid ?? null;
 
@@ -34,14 +33,15 @@ export default function useRoomSwipeViewModel(sessionId: string) {
 
   const deck: Movie[] = useMemo(() => session?.movies ?? [], [session?.movies]);
 
-  // so the details screen can find these movies
   useEffect(() => setRoomDeck(deck), [deck]);
 
-  // remember how far I got, in case I leave the screen and come back
   useEffect(() => setRoomProgress(sessionId, index), [sessionId, index]);
 
   const isAdmin = !!uid && session?.adminId === uid;
   const movies = useMemo(() => deck.slice(index), [deck, index]);
+
+  const adminMustConfirm = useRef(false);
+  adminMustConfirm.current = isAdmin && session?.status === 'active';
 
   const swipeLeft = () => {
     if (movies.length === 0) return;
@@ -56,24 +56,21 @@ export default function useRoomSwipeViewModel(sessionId: string) {
     likeMovie(sessionId, uid, movie.id);
   };
 
-  // everybody liked the same movie -> the match modal is shown
   const matchedMovie =
     session?.status === 'active' && session.matchedMovieId != null
       ? (deck.find((m) => m.id === session.matchedMovieId) ?? null)
       : null;
 
-  // a day after a match: "how was the movie?" (only if reminders are on)
   useEffect(() => {
     if (matchedMovie) {
       scheduleRatingReminder(matchedMovie.id, matchedMovie.title);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchedMovie?.id]);
 
-  // admin ended the session -> everybody goes back to the rooms screen
   useEffect(() => {
     if (session?.status !== 'finished' || finishedHandled.current) return;
     finishedHandled.current = true;
+    allowLeave.current = true;
 
     if (!isAdmin) {
       Alert.alert(
@@ -81,8 +78,38 @@ export default function useRoomSwipeViewModel(sessionId: string) {
         'Administrator zakończył wspólne wybieranie filmu.',
       );
     }
-    router.dismissAll();
+    router.replace('/(tabs)/room');
   }, [session?.status, isAdmin]);
+
+
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', (e) => {
+      if (allowLeave.current || !adminMustConfirm.current) return;
+
+      e.preventDefault();
+
+      Alert.alert(
+        'Wyjść i zamknąć sesję?',
+        'Jeśli wyjdziesz, sesja zostanie zamknięta dla wszystkich uczestników.',
+        [
+          { text: 'Zostań', style: 'cancel' },
+          {
+            text: 'Wyjdź',
+            style: 'destructive',
+            onPress: async () => {
+              allowLeave.current = true;
+              const result = await finishSession(sessionId);
+
+              if (!result.success) {
+                allowLeave.current = false;
+                Alert.alert('Błąd', result.message);
+              }
+            },
+          },
+        ],
+      );
+    });
+  }, [navigation, sessionId]);
 
   const continueSwiping = async () => {
     const result = await resumeSwiping(sessionId);
@@ -90,8 +117,13 @@ export default function useRoomSwipeViewModel(sessionId: string) {
   };
 
   const finishNow = async () => {
+    allowLeave.current = true;
     const result = await finishSession(sessionId);
-    if (!result.success) Alert.alert('Błąd', result.message);
+
+    if (!result.success) {
+      allowLeave.current = false;
+      Alert.alert('Błąd', result.message);
+    }
   };
 
   const confirmFinish = () => {

@@ -1,15 +1,15 @@
 import React from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  Modal,
-  TouchableOpacity,
   KeyboardAvoidingView,
+  Modal,
   Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import StarRating from './StarRating';
+import StarRating from '../Button/StarRating';
 
 interface Props {
   visible: boolean;

@@ -19,18 +19,22 @@ type Props = {
   sessionId: string;
   onLeave: () => void;
   onExpired: () => void;
+  /** View shown while the session is not running yet (the join form). */
+  children: React.ReactNode;
 };
 
 /**
  * What a GUEST sees after joining:
- *  - while the room waits: a modal with a timer over the join screen
+ *  - while the room waits: the join form (children) with a modal and a timer
+ *    on top of it
  *  - while the game is on and the guest is back on this screen: a card
- *    with a way back to the swiping
+ *    with a way back to the swiping, in the place of the join form
  */
 export default function WaitingRoomModal({
   sessionId,
   onLeave,
   onExpired,
+  children,
 }: Props) {
   const {
     isWaiting,
@@ -43,6 +47,33 @@ export default function WaitingRoomModal({
 
   return (
     <>
+      {isActive ? (
+        <View style={styles.activeContainer}>
+          <View style={styles.card}>
+            <Text style={styles.title}>Sesja trwa</Text>
+            <Text style={[styles.text, styles.activeText]}>
+              Wspólny wybór filmu już się rozpoczął.
+            </Text>
+
+            <AppButton
+              title="Wróć do wyboru filmu"
+              onPress={handleReturnToSwipe}
+              variant="success"
+            />
+
+            <TouchableOpacity
+              onPress={handleLeave}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+            >
+              <Text style={styles.leave}>Wyjdź</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : (
+        children
+      )}
+
       <Modal
         transparent
         animationType="fade"
@@ -82,31 +113,6 @@ export default function WaitingRoomModal({
           </View>
         </View>
       </Modal>
-
-      {isActive && (
-        <View style={styles.activeOverlay}>
-          <View style={styles.card}>
-            <Text style={styles.title}>Sesja trwa</Text>
-            <Text style={[styles.text, styles.activeText]}>
-              Wspólny wybór filmu już się rozpoczął.
-            </Text>
-
-            <AppButton
-              title="Wróć do wyboru filmu"
-              onPress={handleReturnToSwipe}
-              variant="success"
-            />
-
-            <TouchableOpacity
-              onPress={handleLeave}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-            >
-              <Text style={styles.leave}>Wyjdź</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
     </>
   );
 }
@@ -119,11 +125,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.75)',
   },
 
-  activeOverlay: {
-    // ...StyleSheet.absoluteFillObject,
+  activeContainer: {
+    flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 32,
-    backgroundColor: Colors.background,
   },
 
   card: {

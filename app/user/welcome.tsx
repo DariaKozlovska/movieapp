@@ -7,15 +7,15 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 
-import AppButton from '../components/Button/AppButton';
-import HelpButton from '../components/Button/HelpButton';
-import AppLogo from '../components/Logo/AppLogo';
-import { Fonts } from '../constants/fonts';
+import AppButton from '@/components/Button/AppButton';
+import HelpButton from '@/components/Button/HelpButton';
+import AppLogo from '@/components/Logo/AppLogo';
+import { Fonts } from '@/constants/fonts';
 
 export default function WelcomeScreen() {
   return (
     <ImageBackground
-      source={require('../assets/images/background.png')}
+      source={require('@/assets/images/background.png')}
       style={styles.background}
       resizeMode="cover"
     >
@@ -39,13 +39,13 @@ export default function WelcomeScreen() {
         <View style={styles.buttons}>
           <AppButton
             title="Zaloguj się"
-            onPress={() => router.push('/login')}
+            onPress={() => router.push('../login')}
           />
 
           <AppButton
             title="Zarejestruj się"
             variant="success"
-            onPress={() => router.push('/register')}
+            onPress={() => router.push('../register')}
           />
         </View>
 

@@ -13,11 +13,6 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
-/**
- * Builds the deck for a room: ~25 unique movies for the chosen genre,
- * shuffled once. The result is saved in the session, so every phone swipes
- * exactly the same movies in the same order.
- */
 export async function buildMovieDeck(genre: number | null): Promise<Movie[]> {
   const pages = await Promise.all(
     PAGES_TO_FETCH.map((page) => getMovies(genre, page)),
@@ -25,7 +20,6 @@ export async function buildMovieDeck(genre: number | null): Promise<Movie[]> {
 
   const unique = new Map<number, Movie>();
   for (const movie of pages.flat()) {
-    // cards need a poster; skip duplicates between pages
     if (movie.poster_path && !unique.has(movie.id)) {
       unique.set(movie.id, movie);
     }
@@ -33,6 +27,5 @@ export async function buildMovieDeck(genre: number | null): Promise<Movie[]> {
 
   return shuffle([...unique.values()])
     .slice(0, DECK_SIZE)
-    // Firestore rejects `undefined` values - this strips them
     .map((movie) => JSON.parse(JSON.stringify(movie)) as Movie);
 }

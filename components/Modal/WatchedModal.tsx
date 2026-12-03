@@ -1,7 +1,7 @@
 import { View, Text, Modal, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { useState } from 'react';
-import StarRating from './StarRating';
-import { Movie } from '../models/Movie';
+import StarRating from '@/components/Button/StarRating';
+import { Movie } from '@/models/Movie';
 
 interface Props {
   visible: boolean;
