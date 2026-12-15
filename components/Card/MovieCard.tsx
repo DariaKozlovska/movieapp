@@ -85,7 +85,7 @@ export default function MovieCard({
             {isWatched ? (
               <StarRating rating={userRating ?? 0} onChange={() => {}} />
             ) : (
-              <View style={{ marginBottom: 12, flexDirection: 'row', alignItems: 'flex-end'}}>
+              <View style={{ marginBottom: 12, flexDirection: 'row', alignItems: 'flex-end' }}>
                 <Text style={{ fontSize: 16, color: Colors.text, marginRight: 2, fontFamily: Fonts.bold }}>
                   {userRating?.toFixed(1)}
                 </Text>
@@ -95,7 +95,12 @@ export default function MovieCard({
           </View>
           <View style={styles.rightBlock}>
             {onRemove && (
-              <TouchableOpacity onPress={confirmRemove}>
+              <TouchableOpacity
+                testID="remove-button"
+                accessibilityRole="button"
+                accessibilityLabel="Usuń film"
+                onPress={confirmRemove}
+              >
                 <View
                   style={{
                     width: 32,
@@ -112,8 +117,14 @@ export default function MovieCard({
             )}
 
             {isWatched && onEdit && (
-              <TouchableOpacity onPress={onEdit} style={{ marginTop: 8 }}>
-                <View 
+              <TouchableOpacity
+                testID="edit-button"
+                accessibilityRole="button"
+                accessibilityLabel="Edytuj ocenę"
+                onPress={onEdit}
+                style={{ marginTop: 8 }}
+              >
+                <View
                   style={{
                     width: 28,
                     height: 28,
@@ -132,11 +143,11 @@ export default function MovieCard({
 
         {isWatched ? (
           userReview ? (
-          <View>
-            <Text style={styles.review} numberOfLines={3}>
-              {'"'}{userReview}{'"'}
-            </Text>
-          </View>
+            <View>
+              <Text style={styles.review} numberOfLines={3}>
+                {'"'}{userReview}{'"'}
+              </Text>
+            </View>
           ) : null
         ) : showTrailerButton ? (
           <TouchableOpacity
@@ -213,7 +224,7 @@ const styles = StyleSheet.create({
   image: { width: 110, minHeight: 150, alignSelf: 'stretch', resizeMode: 'cover' },
   infoBlock: { flex: 1, padding: 12, justifyContent: 'space-between' },
   textBlock: { flex: 1, paddingRight: 26, justifyContent: 'flex-start' },
-  topBlock: { flex: 1, flexDirection: 'row', justifyContent: 'space-between'},
+  topBlock: { flex: 1, flexDirection: 'row', justifyContent: 'space-between' },
   title: { color: Colors.text, fontSize: 24, fontFamily: Fonts.bold },
   rating: { marginTop: 6, color: Colors.text, fontSize: 14 },
   rightBlock: { alignItems: 'flex-end' },

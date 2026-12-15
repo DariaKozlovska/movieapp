@@ -8,7 +8,8 @@ import {
   query,
   runTransaction,
   serverTimestamp,
-  updateDoc
+  updateDoc,
+  type Firestore,
 } from 'firebase/firestore';
 
 import {
@@ -23,8 +24,8 @@ import type { Movie } from '@/models/Movie';
 import type { Participant, ServiceResult, Session } from '@/types/session';
 import { db, rtdb } from '@/config/firebase';
 
-export const SESSION_TTL_MS = 5 * 60 * 1000; 
-const CLEANUP_AFTER_MS = 24 * 60 * 60 * 1000; 
+export const SESSION_TTL_MS = 5 * 60 * 1000;
+const CLEANUP_AFTER_MS = 24 * 60 * 60 * 1000;
 const MAX_CODE_ATTEMPTS = 5;
 
 const GENERIC_ERROR = 'Coś poszło nie tak. Spróbuj ponownie.';
@@ -34,6 +35,16 @@ const fail = (message: string): ServiceResult<never> => ({
   success: false,
   message,
 });
+
+/**
+ * Zależności, które można podmienić w testach integracyjnych:
+ * instancję bazy (np. z emulatora Firestore) oraz źródło czasu serwera.
+ * Domyślnie używane są produkcyjne `db` i czas z Realtime Database.
+ */
+type Deps = {
+  db?: Firestore;
+  getNow?: () => Promise<number>;
+};
 
 async function getServerTimeMs(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -46,7 +57,7 @@ async function getServerTimeMs(): Promise<number> {
 
     unsubscribe = onValue(
       offsetRef,
-      (snapshot) => {
+      (snapshot: DataSnapshot) => {
         const offset = snapshot.val();
         if (typeof offset !== 'number' || !Number.isFinite(offset)) {
           clearTimeout(timeout);
@@ -59,19 +70,14 @@ async function getServerTimeMs(): Promise<number> {
         unsubscribe?.();
         resolve(Date.now() + offset);
       },
-
       (error) => {
         clearTimeout(timeout);
         unsubscribe?.();
         reject(error);
       },
-
     );
-
   });
-
 }
-
 
 type CreateSessionInput = {
   adminId: string;
@@ -82,30 +88,25 @@ type CreateSessionInput = {
 
 export async function createSession(
   input: CreateSessionInput,
+  deps: Deps = {},
 ): Promise<ServiceResult<{ sessionId: string; code: string }>> {
-  const {
-    adminId,
-    adminName,
-    maxParticipants,
-    genre = null,
-  } = input;
+  const database = deps.db ?? db;
+  const getNow = deps.getNow ?? getServerTimeMs;
+  const { adminId, adminName, maxParticipants, genre = null } = input;
 
   try {
-    const serverNow = await getServerTimeMs();
+    const serverNow = await getNow();
     for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
       const code = generateCode();
-      const codeRef = doc(db, 'sessionCodes', code);
-      const sessionRef = doc(collection(db, 'sessions'));
+      const codeRef = doc(database, 'sessionCodes', code);
+      const sessionRef = doc(collection(database, 'sessions'));
 
-      const expiresAt = Timestamp.fromMillis(
-        serverNow + SESSION_TTL_MS,
-      );
-
+      const expiresAt = Timestamp.fromMillis(serverNow + SESSION_TTL_MS);
       const deleteAt = Timestamp.fromMillis(
         serverNow + SESSION_TTL_MS + CLEANUP_AFTER_MS,
       );
 
-      const codeTaken = await runTransaction(db, async (tx) => {
+      const codeTaken = await runTransaction(database, async (tx) => {
         const existing = await tx.get(codeRef);
 
         if (
@@ -152,24 +153,26 @@ export async function createSession(
   }
 }
 
-
 export async function joinSession(
   rawCode: string,
   uid: string,
   name: string,
+  deps: Deps = {},
 ): Promise<ServiceResult<{ sessionId: string }>> {
+  const database = deps.db ?? db;
+  const getNow = deps.getNow ?? getServerTimeMs;
   const code = rawCode.trim().toUpperCase();
 
   try {
-    const serverNow = await getServerTimeMs();
-    return await runTransaction(db, async (tx) => {
-      const codeSnap = await tx.get(doc(db, 'sessionCodes', code));
+    const serverNow = await getNow();
+    return await runTransaction(database, async (tx) => {
+      const codeSnap = await tx.get(doc(database, 'sessionCodes', code));
       if (!codeSnap.exists()) {
         return fail('Nie znaleziono pokoju o tym kodzie.');
       }
 
       const sessionId: string = codeSnap.data().sessionId;
-      const sessionRef = doc(db, 'sessions', sessionId);
+      const sessionRef = doc(database, 'sessions', sessionId);
       const sessionSnap = await tx.get(sessionRef);
       if (!sessionSnap.exists()) {
         return fail('Nie znaleziono pokoju o tym kodzie.');
@@ -181,7 +184,10 @@ export async function joinSession(
         return ok({ sessionId });
       }
 
-      if (session.status !== 'waiting' || session.expiresAt.toMillis() < serverNow) {
+      if (
+        session.status !== 'waiting' ||
+        session.expiresAt.toMillis() < serverNow
+      ) {
         return fail('Ten kod wygasł.');
       }
 
@@ -199,22 +205,28 @@ export async function joinSession(
       return ok({ sessionId });
     });
   } catch (error) {
+    if ((error as { code?: string })?.code === 'permission-denied') {
+      return fail('Ten pokój jest już pełny lub kod wygasł.');
+    }
     console.error('joinSession failed', error);
     return fail(GENERIC_ERROR);
   }
 }
 
-
 export async function startSession(
   sessionId: string,
   adminId: string,
   movies: Movie[],
+  deps: Deps = {},
 ): Promise<ServiceResult<null>> {
-  try {
-    const serverNow = await getServerTimeMs();
-    const sessionRef = doc(db, 'sessions', sessionId);
+  const database = deps.db ?? db;
+  const getNow = deps.getNow ?? getServerTimeMs;
 
-    return await runTransaction(db, async (tx) => {
+  try {
+    const serverNow = await getNow();
+    const sessionRef = doc(database, 'sessions', sessionId);
+
+    return await runTransaction(database, async (tx) => {
       const snap = await tx.get(sessionRef);
       if (!snap.exists()) return fail('Nie znaleziono pokoju.');
 
@@ -230,7 +242,7 @@ export async function startSession(
         return fail('Czas na rozpoczęcie sesji minął.');
       }
       if (session.participantIds.length < 2) {
-        return fail('Do rozpoczęcia potrzebna jest co najmniej jedna osoba.');
+        return fail('Do rozpoczęcia potrzebna są co najmniej dwie osoby.');
       }
 
       tx.update(sessionRef, {
@@ -300,12 +312,15 @@ export async function likeMovie(
   sessionId: string,
   uid: string,
   movieId: number,
+  deps: Deps = {},
 ): Promise<ServiceResult<{ matched: boolean }>> {
+  const database = deps.db ?? db;
+
   try {
-    const sessionRef = doc(db, 'sessions', sessionId);
+    const sessionRef = doc(database, 'sessions', sessionId);
     const likeRef = doc(sessionRef, 'likes', String(movieId));
 
-    const matched = await runTransaction(db, async (tx) => {
+    const matched = await runTransaction(database, async (tx) => {
       const sessionSnap = await tx.get(sessionRef);
       const likeSnap = await tx.get(likeRef);
 

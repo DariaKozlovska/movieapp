@@ -190,22 +190,22 @@ export async function scheduleExpiryWarning(
 
   await ensureChannel();
 
-  await replaceScheduled({
-    identifier: `expiry-${sessionId}`,
-    content: {
-      title: 'Kod pokoju zaraz wygaśnie ⏳',
-      body: someoneJoined
-        ? 'Rozpocznij wybór teraz, inaczej pokój zostanie zamknięty.'
-        : 'Nikt jeszcze nie dołączył. Pokaż znajomym kod lub QR.',
-      sound: settings.sounds,
-      data: { kind: 'room', route: '/(tabs)/room' },
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DATE,
-      date: new Date(fireAt),
-      channelId: CHANNEL_ID,
-    },
-  });
+await replaceScheduled({
+identifier: `expiry-${sessionId}`,
+content: {
+title: 'Kod pokoju zaraz wygaśnie ⏳',
+body: someoneJoined
+? 'Rozpocznij wybór teraz, inaczej pokój zostanie zamknięty.'
+: 'Nikt jeszcze nie dołączył. Pokaż znajomym kod lub QR.',
+sound: settings.sounds,
+data: { kind: 'room', route: '/(tabs)/room' },
+},
+trigger: {
+type: Notifications.SchedulableTriggerInputTypes.DATE,
+date: new Date(fireAt),
+channelId: CHANNEL_ID,
+},
+});
 
   console.log(
     `Expiry warning: scheduled for ${new Date(fireAt).toLocaleTimeString()}`,

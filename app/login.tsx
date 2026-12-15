@@ -1,9 +1,9 @@
 import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 
-import AppInput from '../../components/Input/AppInput';
-import AppButton from '../../components/Button/AppButton';
-import ScreenContainer from '../../components/Screen/ScreenContainer';
+import AppInput from '@/components/Input/AppInput';
+import AppButton from '@/components/Button/AppButton';
+import ScreenContainer from '@/components/Screen/ScreenContainer';
 import HelpButton from '@/components/Button/HelpButton';
 import AppLogo from '@/components/Logo/AppLogo';
 import { Fonts } from '@/constants/fonts';
@@ -131,7 +131,7 @@ export default function LoginScreen() {
           Nie masz jeszcze konta?{' '}
           <Text
             style={{ fontFamily: Fonts.bold }}
-            onPress={() => router.push('/register')}
+            onPress={() => router.push('../register')}
           >
             Zarejestruj się
           </Text>

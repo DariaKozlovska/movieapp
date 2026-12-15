@@ -28,6 +28,7 @@ a dalej naley umieścić kluch do pliku .env w głównym folderze projektu. EXPO
    npx expo install expo-device
    npx expo install expo-constants
    npx expo install jest-expo jest @types/jest --dev
+   npx expo install jest-expo
 
    dla firebase 
    npm install firebase

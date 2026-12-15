@@ -1,4 +1,4 @@
-import { formatSeconds } from '@/hooks/useCountdown';
+import { formatSeconds } from '@/utils/formatSeconds';
 
 describe('formatSeconds', () => {
   it.each([

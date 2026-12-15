@@ -48,7 +48,7 @@ export default function NotificationsScreen() {
     <View style={styles.container}>
       <HelpButton />
       <BackButton />
-      <Title title="Powiadomienia i dźwięki" />
+      <Title title="Powiadomienia i dźwięki" style={{ fontSize: 18 }}/>
 
       <ScrollView
         contentContainerStyle={styles.content}

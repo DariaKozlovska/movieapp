@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function sessionPath(sessionId) {
+      return /databases/$(database)/documents/sessions/$(sessionId);
+    }
+
+    function isParticipant(sessionId) {
+      return signedIn()
+        && request.auth.uid in get(sessionPath(sessionId)).data.participantIds;
+    }
+
+    match /likedMovies/{userId} {
+      allow read, write: if signedIn();
+    }
+
+    match /watchedMovies/{userId} {
+      allow read, write: if signedIn();
+    }
+
+    // Profil: tylko właściciel konta
+    match /users/{userId} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
+    match /user/{userId} {
+      allow read, write: if signedIn();
+    }
+
+    match /pushTokens/{userId} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
+    match /sessionCodes/{code} {
+      allow get: if signedIn();
+      allow create, update: if signedIn()
+        && (resource == null || resource.data.expiresAt < request.time);
+      allow delete: if false;
+    }
+
+    match /sessions/{sessionId} {
+      allow get: if signedIn();
+      allow list: if signedIn()
+        && request.auth.uid in resource.data.participantIds;
+
+      allow create: if signedIn()
+        && request.resource.data.adminId == request.auth.uid
+        && request.resource.data.participantIds == [request.auth.uid]
+        && request.resource.data.status == 'waiting';
+
+      allow update: if signedIn() && (
+        // 1) dołączenie do pokoju
+        (
+          resource.data.status == 'waiting'
+          && request.time < resource.data.expiresAt
+          && resource.data.participantIds.size() < resource.data.maxParticipants
+          && !(request.auth.uid in resource.data.participantIds)
+          && request.auth.uid in request.resource.data.participantIds
+          && request.resource.data.participantIds.size()
+               == resource.data.participantIds.size() + 1
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['participantIds'])
+        )
+        ||
+        // 2) administrator: start, wznowienie, zakończenie, zamknięcie
+        (
+          resource.data.adminId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'movies', 'participantCount', 'matchedMovieId'])
+          && (resource.data.status != 'waiting'
+              || request.resource.data.status != 'active'
+              || request.time < resource.data.expiresAt)
+        )
+        ||
+        // 3) uczestnik: zapis dopasowania
+        (
+          request.auth.uid in resource.data.participantIds
+          && resource.data.status == 'active'
+          && resource.data.matchedMovieId == null
+          && request.resource.data.matchedMovieId != null
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['matchedMovieId', 'matchedMovieIds'])
+        )
+      );
+
+      match /participants/{uid} {
+        allow read: if isParticipant(sessionId);
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && request.auth.uid in getAfter(sessionPath(sessionId)).data.participantIds;
+        allow update, delete: if false;
+      }
+
+      match /likes/{movieId} {
+        allow read: if isParticipant(sessionId);
+        allow create, update: if isParticipant(sessionId)
+          && request.auth.uid in request.resource.data.likedBy;
+      }
+    }
+  }
+}
